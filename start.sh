@@ -1,3 +1,4 @@
+bash name=start.sh
 #!/bin/bash
 
 set -e
@@ -27,8 +28,7 @@ autocutsel -selection CLIPBOARD -fork &
 # Start xfce4-clipman to manage the clipboard
 xfce4-clipman &
 
-# Start WebHTTrack (GUI version) in the Fluxbox environment
-httrack --help >/dev/null 2>&1 || true
+# Start HTTrack (GUI version) in the Fluxbox environment
 webhttrack &
 
 # Add HTTrack to the Fluxbox menu
