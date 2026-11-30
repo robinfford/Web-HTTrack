@@ -1,5 +1,7 @@
 #!/bin/bash
 
+set -e
+
 # Start Xvfb (virtual framebuffer)
 Xvfb :1 -screen 0 1280x960x16 &
 
@@ -10,10 +12,10 @@ export DISPLAY=:1
 fluxbox &
 
 # Start x11vnc (VNC server) without password
-x11vnc -display :1 -forever -shared -rfbport 5901 & -clipboard &
+x11vnc -display :1 -forever -shared -rfbport 5901 &
 
 # Start noVNC (web-based VNC client) on port 5800
-/opt/novnc/utils/launch.sh --vnc localhost:5901 --listen 5800 --web /opt/novnc &
+/opt/novnc/utils/novnc_proxy --vnc localhost:5901 --listen 5800 &
 
 # Wait for Fluxbox to initialize
 sleep 2
@@ -26,13 +28,15 @@ autocutsel -selection CLIPBOARD -fork &
 xfce4-clipman &
 
 # Start WebHTTrack (GUI version) in the Fluxbox environment
+httrack --help >/dev/null 2>&1 || true
 webhttrack &
 
-# Add WebHTTrack to the Fluxbox menu (optional but helpful)
+# Add HTTrack to the Fluxbox menu
 mkdir -p /root/.fluxbox
 echo "[begin] (Fluxbox)" > /root/.fluxbox/menu
 echo "  [exec] (WebHTTrack) {webhttrack}" >> /root/.fluxbox/menu
 echo "[end]" >> /root/.fluxbox/menu
 
-# Keep the container running
-tail -f /dev/null
+# Keep the container running while its background services stay available
+trap 'kill 0' EXIT
+wait
