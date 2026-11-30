@@ -1,30 +1,26 @@
-# Use a base image with a desktop environment and browser
-FROM ubuntu:20.04
-
-# Set environment variables to avoid interactive prompts during package installation
-ENV DEBIAN_FRONTEND=noninteractive
+# Use the latest Alpine base image
+FROM alpine:latest
 
 # Install dependencies and WebHTTrack (GUI version)
-RUN apt-get update && \
-    apt-get install -y \
+RUN apk add --no-cache \
+    bash \
     wget \
     xvfb \
     x11vnc \
     xterm \
     fluxbox \
-    websockify \
+    py3-websockify \
     net-tools \
-    webhttrack \
+    httrack \
     autocutsel \
-    xfce4-clipman \
-    && rm -rf /var/lib/apt/lists/*
+    xfce4-clipman
 
 # Install noVNC (web-based VNC client)
 RUN wget -qO- https://github.com/novnc/noVNC/archive/v1.2.0.tar.gz | tar xz -C /opt && \
     mv /opt/noVNC-1.2.0 /opt/novnc && \
     ln -s /opt/novnc/vnc_lite.html /opt/novnc/index.html
 
-# Expose the noVNC port (updated to 5800)
+# Expose the noVNC port
 EXPOSE 5800
 
 # Start script to launch WebHTTrack and noVNC
